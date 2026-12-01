@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="my" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ConnectSphere — Social, Live & Events Platform</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Inter & Noto Sans Myanmar -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Myanmar:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans Myanmar', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar & Smooth Animations */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.4);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(107, 114, 128, 0.6);
+        }
+        
+        @keyframes pulse-ring {
+            0% { transform: scale(0.85); opacity: 0.9; }
+            70% { transform: scale(1.25); opacity: 0; }
+            100% { transform: scale(1.25); opacity: 0; }
+        }
+        .live-pulse::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 9999px;
+            border: 2px solid #ef4444;
+            animation: pulse-ring 1.8s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-140px) scale(1.4); opacity: 0; }
+        }
+        .floating-heart {
+            animation: floatUp 2s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('all')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-violet-600 to-fuchsia-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25">
+                    <i class="fa-solid fa-globe text-lg"></i>
+                </div>
+                <div>
+                    <span class="font-extrabold text-xl tracking-tight bg-gradient-to-r from-indigo-600 to-violet-600 dark:from-indigo-400 dark:to-violet-400 bg-clip-text text-transparent">ConnectSphere</span>
+                    <span class="hidden sm:inline-flex items-center gap-1 ml-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60">
+                        <i class="fa-solid fa-shield-halved"></i> E2E Secured
+                    </span>
+                </div>
+            </div>
+
+            <!-- Search Bar (Desktop) -->
+            <div class="hidden md:flex flex-1 max-w-md mx-4">
+                <div class="relative w-full">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input type="text" id="search-input" onkeyup="handleSearch()" placeholder="ရှာဖွေရန်... (Posts, Videos, Events)" class="w-full pl-10 pr-4 py-2 rounded-full bg-slate-100 dark:bg-slate-800/90 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 text-sm outline-none transition-all">
+                </div>
+            </div>
+
+            <!-- Right Actions -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- LIVE Button -->
+                <button onclick="openLiveStudio()" class="relative group flex items-center gap-2 px-3.5 py-2 rounded-full bg-rose-500 hover:bg-rose-600 text-white font-semibold text-xs sm:text-sm shadow-md shadow-rose-500/25 transition-all active:scale-95">
+                    <span class="relative flex h-2.5 w-2.5">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-white"></span>
+                    </span>
+                    <span>LIVE</span>
+                    <span class="hidden lg:inline">တိုက်ရိုက်လွှင့်မည်</span>
+                </button>
+
+                <!-- Theme Toggle -->
+                <button onclick="toggleTheme()" title="Toggle Theme" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors">
+                    <i id="theme-icon" class="fa-solid fa-moon text-sm"></i>
+                </button>
+
+                <!-- Auth State Container -->
+                <div id="nav-guest-actions" class="flex items-center gap-2">
+                    <button onclick="openAuthModal('login')" class="hidden sm:inline-flex px-4 py-2 rounded-full text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                        Log In
+                    </button>
+                    <button onclick="openAuthModal('signup')" class="px-4 sm:px-5 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs sm:text-sm shadow-md shadow-indigo-600/25 transition-all active:scale-95 flex items-center gap-1.5">
+                        <i class="fa-solid fa-user-plus text-xs"></i>
+                        <span>Sign Up / အကောင့်ဖွင့်ရန်</span>
+                    </button>
+                </div>
+
+                <!-- Logged In User Profile Menu -->
+                <div id="nav-user-actions" class="hidden items-center gap-2.5">
+                    <button onclick="openSecurityModal()" title="Security Center" class="w-9 h-9 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center hover:bg-emerald-100 transition-colors">
+                        <i class="fa-solid fa-shield-check text-sm"></i>
+                    </button>
+                    <div class="relative">
+                        <button onclick="toggleUserDropdown()" class="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+                            <img id="nav-user-avatar" src="https://placehold.co/100x100/4f46e5/ffffff?text=U" alt="Avatar" class="w-7 h-7 rounded-full object-cover">
+                            <span id="nav-user-name" class="text-xs sm:text-sm font-semibold max-w-[100px] truncate">User</span>
+                            <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
+                        </button>
+                        <!-- Dropdown -->
+                        <div id="user-dropdown" class="hidden absolute right-0 mt-2 w-56 rounded-2xl bg-white dark:bg-slate-900 shadow-xl border border-slate-200 dark:border-slate-800 py-2 z-50">
+                            <div class="px-4 py-2 border-b border-slate-100 dark:border-slate-800">
+                                <p id="dropdown-user-name" class="text-sm font-bold truncate">User Name</p>
+                                <p id="dropdown-user-method" class="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
+                                    <i class="fa-solid fa-circle-check text-emerald-500"></i> Verified Account
+                                </p>
+                            </div>
+                            <button onclick="openSecurityModal(); toggleUserDropdown();" class="w-full text-left px-4 py-2.5 text-sm hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2.5 text-slate-700 dark:text-slate-200">
+                                <i class="fa-solid fa-lock text-emerald-500 w-4"></i> Security & 2FA Settings
+                            </button>
+                            <button onclick="openEventModal(); toggleUserDropdown();" class="w-full text-left px-4 py-2.5 text-sm hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2.5 text-slate-700 dark:text-slate-200">
+                                <i class="fa-solid fa-calendar-plus text-indigo-500 w-4"></i> Event အသစ်ဖန်တီးမည်
+                            </button>
+                            <div class="border-t border-slate-100 dark:border-slate-800 my-1"></div>
+                            <button onclick="logoutUser()" class="w-full text-left px-4 py-2.5 text-sm hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 flex items-center gap-2.5 font-medium">
+                                <i class="fa-solid fa-right-from-bracket w-4"></i> Log Out / ထွက်မည်
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Layout Grid -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        <!-- Guest Welcome Hero Banner (Shown when not logged in) -->
+        <section id="guest-hero-banner" class="mb-6 rounded-3xl bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-700 p-6 sm:p-8 text-white shadow-xl shadow-indigo-500/15 relative overflow-hidden">
+            <div class="absolute -right-10 -top-10 w-64 h-64 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="absolute right-20 -bottom-16 w-48 h-48 bg-fuchsia-400/20 rounded-full blur-xl pointer-events-none"></div>
+            
+            <div class="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+                <div class="max-w-2xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-semibold mb-3">
+                        <i class="fa-solid fa-shield-halved text-emerald-300"></i>
+                        <span>အဆင့်မြင့် လုံခြုံရေးစနစ် ပါဝင်သော လူမှုကွန်ရက်ပလက်ဖောင်း</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug mb-2">
+                        သင့်ရဲ့ ဓာတ်ပုံ၊ ဗီဒီယို၊ စာတိုများ မျှဝေပြီး Live လွှင့်လိုက်ပါ
+                    </h1>
+                    <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">
+                        Google, Facebook, TikTok သို့မဟုတ် ဖုန်းနံပါတ်ဖြင့် စက္ကန့်ပိုင်းအတွင်း အကောင့်ဖွင့်ပြီး ပွဲအခမ်းအနား (Events) များ ဖန်တီးနိုင်ပါပြီ။
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto">
+                    <button onclick="openAuthModal('signup')" class="flex-1 sm:flex-none justify-center px-6 py-3.5 rounded-2xl bg-white text-indigo-700 hover:bg-indigo-50 font-bold text-sm shadow-lg transition-all active:scale-95 flex items-center gap-2">
+                        <i class="fa-solid fa-rocket"></i>
+                        <span>အခမဲ့ အကောင့်ဖွင့်ရန် (Sign Up)</span>
+                    </button>
+                    <button onclick="openLiveStudio()" class="flex-1 sm:flex-none justify-center px-5 py-3.5 rounded-2xl bg-rose-500/90 hover:bg-rose-500 text-white font-bold text-sm backdrop-blur-sm border border-white/20 transition-all active:scale-95 flex items-center gap-2">
+                        <i class="fa-solid fa-video"></i>
+                        <span>Live ကြည့်မည်</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Active Live Streams Bar -->
+        <section class="mb-6">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+                    Live Now • တိုက်ရိုက်ထုတ်လွှင့်နေသူများ
+                </h2>
+                <button onclick="openLiveStudio()" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+                    + ကိုယ်တိုင် Live လွှင့်မည်
+                </button>
+            </div>
+            <div id="live-streams-row" class="flex items-center gap-4 overflow-x-auto pb-2">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+        <!-- 3-Column Content Area -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Left Sidebar Navigation (Desktop) -->
+            <aside class="hidden lg:block lg:col-span-3 sticky top-22 space-y-4">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-1">
+                    <button onclick="switchTab('all')" data-tab="all" class="nav-tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400 transition-all">
+                        <i class="fa-solid fa-house w-5 text-center"></i>
+                        <span>ပင်မစာမျက်နှာ (Feed)</span>
+                    </button>
+                    <button onclick="switchTab('video')" data-tab="video" class="nav-tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all">
+                        <i class="fa-solid fa-clapperboard w-5 text-center text-rose-500"></i>
+                        <span>ဗီဒီယိုများ (Videos)</span>
+                    </button>
+                    <button onclick="switchTab('photo')" data-tab="photo" class="nav-tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all">
+                        <i class="fa-solid fa-image w-5 text-center text-emerald-500"></i>
+                        <span>ဓာတ်ပုံများ (Photos)</span>
+                    </button>
+                    <button onclick="switchTab('text')" data-tab="text" class="nav-tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all">
+                        <i class="fa-solid fa-feather-pointed w-5 text-center text-amber-500"></i>
+                        <span>စာတိုများ (Notes)</span>
+                    </button>
+                    <button onclick="switchTab('events')" data-tab="events" class="nav-tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all">
+                        <i class="fa-solid fa-calendar-days w-5 text-center text-violet-500"></i>
+                        <span>ပွဲအခမ်းအနားများ (Events)</span>
+                    </button>
+                </div>
+
+                <!-- Security Status Card -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                            <i class="fa-solid fa-shield-halved text-lg"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-sm">Security Shield</h3>
+                            <p class="text-xs text-emerald-600 dark:text-emerald-400 font-medium">Active Protection</p>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">
+                        သင့်အကောင့်နှင့် တင်သမျှ ဓာတ်ပုံ၊ ဗီဒီယိုများကို 256-bit Encryption နှင့် 2FA စနစ်ဖြင့် ကာကွယ်ပေးထားပါသည်။
+                    </p>
+                    <button onclick="openSecurityModal()" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition-colors flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-fingerprint text-indigo-500"></i>
+                        <span>လုံခြုံရေး စစ်ဆေးရန်</span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Center Feed & Post Composer -->
+            <div class="lg:col-span-6 space-y-5">
+                
+                <!-- Mobile Category Filter Pills -->
+                <div class="flex lg:hidden items-center gap-2 overflow-x-auto pb-1">
+                    <button onclick="switchTab('all')" data-tab="all" class="mobile-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-indigo-600 text-white whitespace-nowrap">အားလုံး (All)</button>
+                    <button onclick="switchTab('video')" data-tab="video" class="mobile-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 whitespace-nowrap">ဗီဒီယို</button>
+                    <button onclick="switchTab('photo')" data-tab="photo" class="mobile-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 whitespace-nowrap">ဓာတ်ပုံ</button>
+                    <button onclick="switchTab('text')" data-tab="text" class="mobile-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 whitespace-nowrap">စာတို</button>
+                    <button onclick="switchTab('events')" data-tab="events" class="mobile-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 whitespace-nowrap">Events</button>
+                </div>
+
+                <!-- Create Post Box -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                    <div class="flex items-start gap-3">
+                        <img id="composer-avatar" src="https://placehold.co/100x100/6366f1/ffffff?text=G" alt="User" class="w-10 h-10 rounded-full object-cover border border-slate-200 dark:border-slate-700">
+                        <div class="flex-1">
+                            <textarea id="post-text-input" rows="2" placeholder="ဘာတွေမျှဝေချင်ပါသလဲ? (စာတို၊ ဓာတ်ပုံ၊ ဗီဒီယို တင်နိုင်ပါသည်...)" class="w-full bg-slate-100/80 dark:bg-slate-800/80 rounded-2xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500/40 resize-none transition-all"></textarea>
+                            
+                            <!-- Media Attachment Preview Area -->
+                            <div id="composer-media-preview" class="hidden mt-3 relative rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-950">
+                                <button onclick="clearComposerMedia()" class="absolute top-2.5 right-2.5 z-10 w-8 h-8 rounded-full bg-black/70 hover:bg-black text-white flex items-center justify-center transition-colors">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                                <div id="composer-media-content"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hidden File Inputs -->
+                    <input type="file" id="photo-file-input" accept="image/*" class="hidden" onchange="handleFileUpload(event, 'photo')">
+                    <input type="file" id="video-file-input" accept="video/*" class="hidden" onchange="handleFileUpload(event, 'video')">
+
+                    <!-- Action Buttons Row -->
+                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-1 sm:gap-2">
+                            <button onclick="triggerUpload('photo')" class="flex items-center gap-1.5 px-3 py-2 rounded-xl hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 text-xs font-semibold transition-colors">
+                                <i class="fa-solid fa-image text-sm"></i>
+                                <span>ဓာတ်ပုံ (Photo)</span>
+                            </button>
+                            <button onclick="triggerUpload('video')" class="flex items-center gap-1.5 px-3 py-2 rounded-xl hover:bg-indigo-50 dark:hover:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 text-xs font-semibold transition-colors">
+                                <i class="fa-solid fa-video text-sm"></i>
+                                <span>ဗီဒီယို (Video)</span>
+                            </button>
+                            <button onclick="openLiveStudio()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-xs font-semibold transition-colors">
+                                <i class="fa-solid fa-tower-broadcast text-sm"></i>
+                                <span>Live</span>
+                            </button>
+                            <button onclick="openEventModal()" class="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl hover:bg-violet-50 dark:hover:bg-violet-950/40 text-violet-600 dark:text-violet-400 text-xs font-semibold transition-colors">
+                                <i class="fa-solid fa-calendar-plus text-sm"></i>
+                                <span>Event</span>
+                            </button>
+                        </div>
+
+                        <button onclick="publishPost()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs sm:text-sm shadow-md shadow-indigo-600/20 transition-all active:scale-95 flex items-center gap-1.5">
+                            <i class="fa-solid fa-paper-plane text-xs"></i>
+                            <span>Post တင်မည်</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dynamic Feed Container -->
+                <div id="feed-container" class="space-y-5">
+                    <!-- Posts and Events rendered here via JS -->
+                </div>
+            </div>
+
+            <!-- Right Sidebar: Upcoming Events & Quick Signup -->
+            <aside class="lg:col-span-3 space-y-5 sticky top-22">
+                <!-- Upcoming Events Widget -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-calendar-star text-violet-500"></i>
+                            <span>Upcoming Events</span>
+                        </h3>
+                        <button onclick="openEventModal()" class="px-2.5 py-1 rounded-lg bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400 text-xs font-semibold hover:bg-violet-100 transition-colors">
+                            + Event လုပ်မည်
+                        </button>
+                    </div>
+                    <div id="sidebar-events-list" class="space-y-3">
+                        <!-- Rendered via JS -->
+                    </div>
+                    <button onclick="switchTab('events')" class="mt-4 w-full py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+                        Events အားလုံးကြည့်ရန် →
+                    </button>
+                </div>
+
+                <!-- Quick Multi-Platform Signup Card (For Guests) -->
+                <div id="sidebar-signup-card" class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-2xl p-5 shadow-lg">
+                    <h3 class="font-bold text-base mb-1">အကောင့်အမြန်ဖွင့်ရန်</h3>
+                    <p class="text-xs text-slate-300 mb-4">ကြိုက်နှစ်သက်ရာ နည်းလမ်းဖြင့် ချိတ်ဆက်ပါ</p>
+                    <div class="space-y-2.5">
+                        <button onclick="socialAuthQuick('Google')" class="w-full py-2.5 px-4 rounded-xl bg-white text-slate-800 hover:bg-slate-100 font-semibold text-xs flex items-center justify-center gap-2.5 transition-all">
+                            <i class="fa-brands fa-google text-rose-500 text-sm"></i>
+                            <span>Continue with Google</span>
+                        </button>
+                        <button onclick="socialAuthQuick('Facebook')" class="w-full py-2.5 px-4 rounded-xl bg-[#1877F2] hover:bg-[#166fe5] text-white font-semibold text-xs flex items-center justify-center gap-2.5 transition-all">
+                            <i class="fa-brands fa-facebook text-sm"></i>
+                            <span>Continue with Facebook</span>
+                        </button>
+                        <button onclick="socialAuthQuick('TikTok')" class="w-full py-2.5 px-4 rounded-xl bg-black hover:bg-neutral-900 border border-white/15 text-white font-semibold text-xs flex items-center justify-center gap-2.5 transition-all">
+                            <i class="fa-brands fa-tiktok text-cyan-400 text-sm"></i>
+                            <span>Continue with TikTok</span>
+                        </button>
+                        <button onclick="openAuthModal('phone')" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs flex items-center justify-center gap-2.5 transition-all">
+                            <i class="fa-solid fa-phone text-sm"></i>
+                            <span>ဖုန်းနံပါတ်ဖြင့် ဖွင့်မည်</span>
+                        </button>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: MULTI-PROVIDER AUTHENTICATION (Google, FB, TikTok, Phone)    -->
+    <!-- ===================================================================== -->
+    <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden my-auto animate-[fadeIn_0.2s_ease-out]">
+            <!-- Header -->
+            <div class="px-6 pt-6 pb-4 flex items-center justify-between border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div>
+                        <h2 id="auth-modal-title" class="font-bold text-lg">အကောင့်အသစ်ဖွင့်ရန်</h2>
+                        <p class="text-xs text-slate-500">ConnectSphere Secure Authentication</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('auth-modal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5">
+                <!-- Social OAuth Buttons -->
+                <div class="grid grid-cols-1 gap-2.5">
+                    <button onclick="socialAuthQuick('Google')" class="w-full py-3 px-4 rounded-2xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold text-sm flex items-center justify-center gap-3 transition-all active:scale-[0.99]">
+                        <i class="fa-brands fa-google text-rose-500 text-lg"></i>
+                        <span>Google ဖြင့် အကောင့်ဖွင့်မည်</span>
+                    </button>
+                    <button onclick="socialAuthQuick('Facebook')" class="w-full py-3 px-4 rounded-2xl bg-[#1877F2] hover:bg-[#166fe5] text-white font-semibold text-sm flex items-center justify-center gap-3 shadow-sm transition-all active:scale-[0.99]">
+                        <i class="fa-brands fa-facebook text-lg"></i>
+                        <span>Facebook ဖြင့် အကောင့်ဖွင့်မည်</span>
+                    </button>
+                    <button onclick="socialAuthQuick('TikTok')" class="w-full py-3 px-4 rounded-2xl bg-slate-950 hover:bg-slate-900 dark:bg-black dark:border dark:border-slate-700 text-white font-semibold text-sm flex items-center justify-center gap-3 shadow-sm transition-all active:scale-[0.99]">
+                        <i class="fa-brands fa-tiktok text-cyan-400 text-lg"></i>
+                        <span>TikTok ဖြင့် အကောင့်ဖွင့်မည်</span>
+                    </button>
+                </div>
+
+                <!-- Divider -->
+                <div class="relative flex items-center justify-center">
+                    <div class="border-t border-slate-200 dark:border-slate-800 w-full"></div>
+                    <span class="bg-white dark:bg-slate-900 px-3 text-xs font-medium text-slate-400 uppercase">သို့မဟုတ် ဖုန်းနံပါတ်ဖြင့်</span>
+                    <div class="border-t border-slate-200 dark:border-slate-800 w-full"></div>
+                </div>
+
+                <!-- Phone Number Sign Up Form -->
+                <form onsubmit="handlePhoneSignup(event)" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">အမည် (Display Name)</label>
+                        <input type="text" id="signup-name-input" required placeholder="ဥပမာ - အောင်အောင်" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 text-sm outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">ဖုန်းနံပါတ် (Phone Number)</label>
+                        <div class="flex gap-2">
+                            <select id="country-code" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold outline-none">
+                                <option value="+95">🇲🇲 +95</option>
+                                <option value="+66">🇹🇭 +66</option>
+                                <option value="+65">🇸🇬 +65</option>
+                                <option value="+1">🇺🇸 +1</option>
+                            </select>
+                            <input type="tel" id="signup-phone-input" required placeholder="9 123 456 789" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 text-sm outline-none">
+                            <button type="button" onclick="sendOTPCode()" class="px-3.5 py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 font-semibold text-xs hover:bg-indigo-100 whitespace-nowrap">
+                                OTP ပို့မည်
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- OTP & Security Password -->
+                    <div id="otp-verification-box" class="hidden space-y-3 p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-800/60">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-indigo-700 dark:text-indigo-300">SMS OTP ကုဒ်ထည့်ပါ (Demo: 123456)</span>
+                            <span class="text-[11px] text-emerald-600 font-bold">Sent ✓</span>
+                        </div>
+                        <input type="text" id="signup-otp-input" maxlength="6" placeholder="123456" class="w-full px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 text-center font-mono tracking-widest text-base outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">လျှို့ဝှက်နံပါတ် (Strong Password)</label>
+                        <input type="password" id="signup-password-input" oninput="checkPasswordStrength(this.value)" required placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 text-sm outline-none">
+                        <!-- Password Strength Meter -->
+                        <div class="mt-2 flex items-center gap-2">
+                            <div class="flex-1 h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                                <div id="password-strength-bar" class="h-full w-0 bg-rose-500 transition-all duration-300"></div>
+                            </div>
+                            <span id="password-strength-text" class="text-[11px] font-semibold text-slate-400">Security Check</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-600/25 transition-all active:scale-[0.99]">
+                        အကောင့်ဖွင့်ခြင်း အတည်ပြုမည်
+                    </button>
+                </form>
+
+                <!-- Security Footer Note -->
+                <div class="flex items-center justify-center gap-2 text-[11px] text-slate-500 pt-1">
+                    <i class="fa-solid fa-lock text-emerald-500"></i>
+                    <span>Protected by 2FA & End-to-End Encrypted Session</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: LIVE STREAM STUDIO & INTERACTIVE VIEWER                      -->
+    <!-- ===================================================================== -->
+    <div id="live-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-2 sm:p-4">
+        <div class="bg-slate-900 text-white w-full max-w-4xl rounded-3xl shadow-2xl border border-slate-800 overflow-hidden flex flex-col lg:flex-row max-h-[92vh]">
+            
+            <!-- Left: Live Video Stage -->
+            <div class="relative flex-1 bg-black flex flex-col justify-between min-h-[340px] sm:min-h-[450px] p-4 sm:p-6 overflow-hidden">
+                <!-- Animated Gradient Stream Backdrop -->
+                <div id="live-video-bg" class="absolute inset-0 bg-gradient-to-br from-indigo-900 via-purple-900 to-rose-900 opacity-85"></div>
+                <img id="live-stage-cover" src="https://placehold.co/900x600/1e1b4b/ffffff?text=LIVE+STREAM+ON+AIR" alt="Live Stream" class="absolute inset-0 w-full h-full object-cover mix-blend-overlay opacity-70">
+
+                <!-- Top Live HUD -->
+                <div class="relative z-10 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 bg-black/50 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10">
+                        <span class="px-2 py-0.5 rounded-full bg-rose-600 text-[11px] font-extrabold tracking-wider uppercase animate-pulse">LIVE</span>
+                        <span id="live-host-name" class="text-xs sm:text-sm font-bold">ConnectSphere Live</span>
+                        <span class="text-xs text-slate-300 flex items-center gap-1 border-l border-white/20 pl-2">
+                            <i class="fa-solid fa-eye text-rose-400"></i>
+                            <span id="live-viewer-count">1,248</span>
+                        </span>
+                    </div>
+
+                    <button onclick="closeLiveStudio()" class="w-9 h-9 rounded-full bg-black/60 hover:bg-rose-600 text-white flex items-center justify-center transition-colors">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Center Stream Setup / Title -->
+                <div class="relative z-10 my-auto text-center max-w-md mx-auto">
+                    <div class="w-16 h-16 rounded-full bg-rose-500/20 border-2 border-rose-500 flex items-center justify-center mx-auto mb-3 live-pulse relative">
+                        <i class="fa-solid fa-tower-broadcast text-2xl text-rose-400"></i>
+                    </div>
+                    <h3 id="live-stream-title-display" class="text-lg sm:text-xl font-extrabold mb-2">Yangon Tech & Creators Meetup Live!</h3>
+                    <div class="flex items-center justify-center gap-2">
+                        <input type="text" id="live-title-input" placeholder="Live ခေါင်းစဉ်ပြောင်းရန်..." class="px-3.5 py-2 rounded-xl bg-black/50 border border-white/20 text-xs text-white placeholder-slate-400 outline-none focus:border-rose-500">
+                        <button onclick="updateLiveTitle()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-bold transition-colors">
+                            Start / Update
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Floating Hearts Container -->
+                <div id="live-hearts-container" class="absolute bottom-16 right-6 w-16 h-48 pointer-events-none z-20"></div>
+
+                <!-- Bottom Stream Controls -->
+                <div class="relative z-10 flex items-center justify-between gap-2 pt-3">
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleMicCam('Mic')" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md text-xs font-semibold flex items-center gap-1.5">
+                            <i class="fa-solid fa-microphone text-emerald-400"></i> Mic On
+                        </button>
+                        <button onclick="toggleMicCam('Camera')" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md text-xs font-semibold flex items-center gap-1.5">
+                            <i class="fa-solid fa-video text-emerald-400"></i> HD Cam
+                        </button>
+                    </div>
+                    <button onclick="triggerLiveHeart()" class="w-11 h-11 rounded-full bg-gradient-to-tr from-rose-600 to-pink-500 hover:scale-110 active:scale-95 text-white shadow-lg shadow-rose-600/40 flex items-center justify-center transition-transform">
+                        <i class="fa-solid fa-heart text-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right: Real-time Live Chat -->
+            <div class="w-full lg:w-80 bg-slate-900 border-t lg:border-t-0 lg:border-l border-slate-800 flex flex-col h-72 lg:h-auto">
+                <div class="p-3.5 border-b border-slate-800 flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Live Chat • တိုက်ရိုက်စကားဝိုင်း</span>
+                    <span class="text-[11px] text-emerald-400 flex items-center gap-1"><i class="fa-solid fa-shield"></i> Moderated</span>
+                </div>
+                <div id="live-chat-messages" class="flex-1 overflow-y-auto p-3.5 space-y-2.5 text-xs">
+                    <!-- Chat messages populated via JS -->
+                </div>
+                <form onsubmit="sendLiveChatMessage(event)" class="p-3 border-t border-slate-800 flex items-center gap-2">
+                    <input type="text" id="live-chat-input" placeholder="မှတ်ချက်ရေးပါ..." class="flex-1 px-3.5 py-2 rounded-xl bg-slate-800 text-white text-xs outline-none focus:ring-1 focus:ring-rose-500">
+                    <button type="submit" class="w-9 h-9 rounded-xl bg-rose-600 hover:bg-rose-500 flex items-center justify-center text-white">
+                        <i class="fa-solid fa-paper-plane text-xs"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: CREATE EVENT MODAL (Event လုပ်လို့ရရမယ်)                      -->
+    <!-- ===================================================================== -->
+    <div id="event-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden my-auto">
+            <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-violet-100 dark:bg-violet-950 text-violet-600 dark:text-violet-400 flex items-center justify-center">
+                        <i class="fa-solid fa-calendar-plus"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-base">Event အသစ်ဖန်တီးမည်</h3>
+                        <p class="text-xs text-slate-500">Create Community Event or Live Meetup</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('event-modal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleCreateEvent(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold mb-1.5">ပွဲအမည် (Event Title)</label>
+                    <input type="text" id="event-title-input" required placeholder="ဥပမာ - Yangon Digital Creators Workshop 2026" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-violet-500">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1.5">နေ့ရက်နှင့် အချိန် (Date & Time)</label>
+                        <input type="datetime-local" id="event-date-input" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-violet-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1.5">နေရာ / Online Link</label>
+                        <input type="text" id="event-location-input" required placeholder="Yangon / Online Live" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-violet-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold mb-1.5">အသေးစိတ်အချက်အလက် (Description)</label>
+                    <textarea id="event-desc-input" rows="3" required placeholder="ပွဲအကြောင်း အကျဉ်းချုပ်ရေးသားပါ..." class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-violet-500 resize-none"></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('event-modal')" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                        ပယ်ဖျက်မည်
+                    </button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs sm:text-sm shadow-lg shadow-violet-600/25 transition-all">
+                        Event လွှင့်တင်မည်
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 4: SECURITY & 2FA PROTECTION CENTER                             -->
+    <!-- ===================================================================== -->
+    <div id="security-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                        <i class="fa-solid fa-shield-check"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-base">Security & Privacy Center</h3>
+                        <p class="text-xs text-slate-500">အကောင့်လုံခြုံရေး ထိန်းချုပ်မှု</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('security-modal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-4">
+                <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-bold text-emerald-800 dark:text-emerald-300">Two-Factor Authentication (2FA)</p>
+                        <p class="text-xs text-emerald-600 dark:text-emerald-400 mt-0.5">အကောင့်ဝင်တိုင်း SMS/OTP ဖြင့် စစ်ဆေးမည်</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="toggle-2fa" checked onchange="toggle2FAStatus()" class="sr-only peer">
+                        <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                    </label>
+                </div>
+
+                <div class="space-y-2.5 text-xs">
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                        <span class="text-slate-500 flex items-center gap-2"><i class="fa-solid fa-lock text-indigo-500"></i> End-to-End Encryption</span>
+                        <span class="font-bold text-emerald-600">Enabled (TLS 1.3)</span>
+                    </div>
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                        <span class="text-slate-500 flex items-center gap-2"><i class="fa-solid fa-user-shield text-indigo-500"></i> Anti-Spam & Media Guard</span>
+                        <span class="font-bold text-emerald-600">Active</span>
+                    </div>
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                        <span class="text-slate-500 flex items-center gap-2"><i class="fa-solid fa-mobile-screen text-indigo-500"></i> Current Session</span>
+                        <span class="font-semibold">Verified Device • Myanmar</span>
+                    </div>
+                </div>
+
+                <button onclick="closeModal('security-modal')" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs">
+                    ပြီးပါပြီ (Done)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- APPLICATION LOGIC (State, Auth, Media Upload, Live, Events)           -->
+    <!-- ===================================================================== -->
+    <script>
+        // --- State Management ---
+        let currentUser = JSON.parse(localStorage.getItem('cs_user')) || null;
+        let currentTab = 'all';
+        let pendingMedia = null; // { type: 'photo' | 'video', url: string }
+        let liveViewerInterval = null;
+
+        // Pre-populated Live Streams
+        const liveStreams = [
+            { id: 'live1', host: 'Su Myat Noe', title: 'Yangon Sunset Acoustic Live 🎸', viewers: '2.4K', avatar: 'https://placehold.co/100x100/ec4899/ffffff?text=SM', cover: 'https://placehold.co/800x500/831843/ffffff?text=Acoustic+Live+Session' },
+            { id: 'live2', host: 'Tech Myanmar', title: 'AI & Web Development Q&A 💻', viewers: '1.8K', avatar: 'https://placehold.co/100x100/4f46e5/ffffff?text=TM', cover: 'https://placehold.co/800x500/1e1b4b/ffffff?text=Tech+Talk+Live' },
+            { id: 'live3', host: 'Chef Kyaw', title: 'မန္တလေး မုန့်တီ ချက်နည်း Live 🍜', viewers: '950', avatar: 'https://placehold.co/100x100/f59e0b/ffffff?text=CK', cover: 'https://placehold.co/800x500/78350f/ffffff?text=Cooking+Live+Stream' },
+            { id: 'live4', host: 'Travel With Zin', title: 'Bagan Morning Hot Air Balloons 🎈', viewers: '3.1K', avatar: 'https://placehold.co/100x100/10b981/ffffff?text=TZ', cover: 'https://placehold.co/800x500/064e3b/ffffff?text=Bagan+Sunrise+Live' }
+        ];
+
+        // Default Posts & Events Data
+        const defaultPosts = [
+            {
+                id: 'p1',
+                type: 'photo',
+                author: 'Thiri Shwe Sin',
+                avatar: 'https://placehold.co/100x100/8b5cf6/ffffff?text=TS',
+                badge: 'Google Verified',
+                time: 'မိနစ် ၂၀ ခန့်က',
+                text: 'မနက်ခင်း ပုဂံရှုခင်းလေးနဲ့ အားလုံးပဲ မင်္ဂလာရှိသော နေ့သစ်လေး ဖြစ်ပါစေရှင် ✨🌅 #Myanmar #Bagan #Photography',
+                mediaUrl: 'https://placehold.co/800x480/312e81/e0e7ff?text=Bagan+Golden+Sunrise+Photo',
+                likes: 142,
+                liked: false,
+                comments: [
+                    { user: 'Kyaw Zin', text: 'အရမ်းလှတယ်ဗျာ!' },
+                    { user: 'May Thu', text: 'သွားချင်လိုက်တာ 😍' }
+                ]
+            },
+            {
+                id: 'e1',
+                type: 'events',
+                author: 'ConnectSphere Community',
+                avatar: 'https://placehold.co/100x100/4f46e5/ffffff?text=CS',
+                badge: 'Official Event',
+                time: '၁ နာရီခန့်က',
+                eventTitle: 'Myanmar Content Creators & Live Streamers Meetup 2026',
+                eventDate: '2026-12-15T14:00',
+                eventLocation: 'Junction City, Yangon & Live Stream',
+                text: 'Video Creator များ၊ Live လွှင့်သူများနှင့် နည်းပညာဝါသနာရှင်များ တွေ့ဆုံပွဲကြီးသို့ အခမဲ့ တက်ရောက်နိုင်ပါပြီ။',
+                goingCount: 328,
+                isGoing: false,
+                likes: 89,
+                liked: false,
+                comments: []
+            },
+            {
+                id: 'p2',
+                type: 'video',
+                author: 'Min Khant Studio',
+                avatar: 'https://placehold.co/100x100/ef4444/ffffff?text=MK',
+                badge: 'TikTok Creator',
+                time: '၃ နာရီခန့်က',
+                text: 'စက္ကန့်ပိုင်းအတွင်း ဗီဒီယို အရည်အသွေးကောင်းကောင်း တင်နိုင်ပါပြီ 🎬🔥 #VideoCreator #ConnectSphere',
+                mediaUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+                likes: 256,
+                liked: false,
+                comments: [
+                    { user: 'Htet Aung', text: 'Video quality တော်တော်ကြည်တာပဲ!' }
+                ]
+            },
+            {
+                id: 'p3',
+                type: 'text',
+                author: 'Dr. Aye Chan',
+                avatar: 'https://placehold.co/100x100/10b981/ffffff?text=AC',
+                badge: '2FA Protected',
+                time: '၅ နာရီခန့်က',
+                text: 'အွန်လိုင်းပေါ်မှာ ကိုယ်ရေးကိုယ်တာ အချက်အလက်တွေ လုံခြုံဖို့ Two-Factor Authentication (2FA) ကို အမြဲဖွင့်ထားသင့်ပါတယ်။ ConnectSphere မှာ တစ်ခါတည်း ပါဝင်ပြီးသားဖြစ်လို့ စိတ်ချရပါတယ်။ 🔒🛡️',
+                likes: 94,
+                liked: false,
+                comments: []
+            }
+        ];
+
+        let posts = JSON.parse(localStorage.getItem('cs_posts')) || defaultPosts;
+
+        // --- Initialization ---
+        window.onload = function () {
+            if (localStorage.getItem('cs_theme') === 'dark') {
+                document.documentElement.classList.add('dark');
+                document.getElementById('theme-icon').className = 'fa-solid fa-sun text-amber-400 text-sm';
+            }
+            updateAuthUI();
+            renderLiveStreams();
+            renderFeed();
+            renderSidebarEvents();
+        };
+
+        // --- Toast Notification Helper ---
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'error' ? 'bg-rose-600' : (type === 'info' ? 'bg-indigo-600' : 'bg-emerald-600');
+            const iconClass = type === 'error' ? 'fa-circle-exclamation' : (type === 'info' ? 'fa-circle-info' : 'fa-circle-check');
+            
+            toast.className = `${bgClass} text-white px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold flex items-center gap-2.5 pointer-events-auto transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `<i class="fa-solid ${iconClass}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // --- Theme Switcher ---
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('cs_theme', isDark ? 'dark' : 'light');
+            document.getElementById('theme-icon').className = isDark
+                ? 'fa-solid fa-sun text-amber-400 text-sm'
+                : 'fa-solid fa-moon text-sm';
+        }
+
+        // --- Modal Controls ---
+        function openAuthModal(mode = 'signup') {
+            const modal = document.getElementById('auth-modal');
+            const title = document.getElementById('auth-modal-title');
+            title.textContent = mode === 'login' ? 'အကောင့်ဝင်ရန် (Log In)' : 'အကောင့်အသစ်ဖွင့်ရန် (Sign Up)';
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function openEventModal() {
+            if (!requireAuth('Event ဖန်တီးရန် အရင်ဆုံး အကောင့်ဖွင့်ပါ')) return;
+            const modal = document.getElementById('event-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function openSecurityModal() {
+            const modal = document.getElementById('security-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function toggleUserDropdown() {
+            document.getElementById('user-dropdown').classList.toggle('hidden');
+        }
+
+        // --- Authentication Logic ---
+        function requireAuth(msg) {
+            if (!currentUser) {
+                showToast(msg || 'ကျေးဇူးပြု၍ အရင်ဆုံး အကောင့်ဖွင့်ပါ (Sign Up)', 'info');
+                openAuthModal('signup');
+                return false;
+            }
+            return true;
+        }
+
+        function socialAuthQuick(provider) {
+            const colors = { Google: 'ea4335', Facebook: '1877f2', TikTok: '000000' };
+            const names = { Google: 'Aung Kyaw (Google)', Facebook: 'Thazin Nwe (Facebook)', TikTok: 'Zayar Creator (TikTok)' };
+            
+            currentUser = {
+                name: names[provider],
+                provider: provider,
+                avatar: `https://placehold.co/100x100/${colors[provider]}/ffffff?text=${provider[0]}`,
+                twoFactor: true
+            };
+            localStorage.setItem('cs_user', JSON.stringify(currentUser));
+            closeModal('auth-modal');
+            updateAuthUI();
+            showToast(`${provider} ဖြင့် အကောင့်ဖွင့်ခြင်း အောင်မြင်ပါသည်! 🔒`);
+        }
+
+        function sendOTPCode() {
+            const phone = document.getElementById('signup-phone-input').value.trim();
+            if (!phone) {
+                showToast('ဖုန်းနံပါတ် အရင်ထည့်သွင်းပါ', 'error');
+                return;
+            }
+            document.getElementById('otp-verification-box').classList.remove('hidden');
+            document.getElementById('signup-otp-input').value = '123456';
+            showToast('သင့်ဖုန်းသို့ OTP ကုဒ် (123456) ပို့လိုက်ပါပြီ', 'info');
+        }
+
+        function checkPasswordStrength(pw) {
+            const bar = document.getElementById('password-strength-bar');
+            const text = document.getElementById('password-strength-text');
+            if (pw.length === 0) {
+                bar.style.width = '0%';
+                text.textContent = 'Security Check';
+            } else if (pw.length < 6) {
+                bar.style.width = '35%';
+                bar.className = 'h-full bg-rose-500 transition-all duration-300';
+                text.textContent = 'Weak';
+            } else if (pw.length < 9) {
+                bar.style.width = '70%';
+                bar.className = 'h-full bg-amber-500 transition-all duration-300';
+                text.textContent = 'Medium';
+            } else {
+                bar.style.width = '100%';
+                bar.className = 'h-full bg-emerald-500 transition-all duration-300';
+                text.textContent = 'Strong 🔒';
+            }
+        }
+
+        function handlePhoneSignup(e) {
+            e.preventDefault();
+            const name = document.getElementById('signup-name-input').value.trim();
+            const code = document.getElementById('country-code').value;
+            const phone = document.getElementById('signup-phone-input').value.trim();
+            
+            currentUser = {
+                name: name,
+                provider: `Phone (${code} ${phone})`,
+                avatar: `https://placehold.co/100x100/4f46e5/ffffff?text=${encodeURIComponent(name.charAt(0).toUpperCase())}`,
+                twoFactor: true
+            };
+            localStorage.setItem('cs_user', JSON.stringify(currentUser));
+            closeModal('auth-modal');
+            updateAuthUI();
+            showToast(`ကြိုဆိုပါတယ် ${name}! ဖုန်းနံပါတ်ဖြင့် အကောင့်ဖွင့်ပြီးပါပြီ 🎉`);
+        }
+
+        function logoutUser() {
+            currentUser = null;
+            localStorage.removeItem('cs_user');
+            document.getElementById('user-dropdown').classList.add('hidden');
+            updateAuthUI();
+            showToast('အကောင့်မှ ထွက်လိုက်ပါပြီ', 'info');
+        }
+
+        function updateAuthUI() {
+            const guestNav = document.getElementById('nav-guest-actions');
+            const userNav = document.getElementById('nav-user-actions');
+            const heroBanner = document.getElementById('guest-hero-banner');
+            const sidebarSignup = document.getElementById('sidebar-signup-card');
+            const composerAvatar = document.getElementById('composer-avatar');
+
+            if (currentUser) {
+                guestNav.classList.add('hidden');
+                userNav.classList.remove('hidden');
+                userNav.classList.add('flex');
+                heroBanner.classList.add('hidden');
+                sidebarSignup.classList.add('hidden');
+
+                document.getElementById('nav-user-avatar').src = currentUser.avatar;
+                document.getElementById('nav-user-name').textContent = currentUser.name;
+                document.getElementById('dropdown-user-name').textContent = currentUser.name;
+                document.getElementById('dropdown-user-method').innerHTML = `<i class="fa-solid fa-circle-check text-emerald-500"></i> ${currentUser.provider}`;
+                composerAvatar.src = currentUser.avatar;
+            } else {
+                guestNav.classList.remove('hidden');
+                userNav.classList.add('hidden');
+                userNav.classList.remove('flex');
+                heroBanner.classList.remove('hidden');
+                sidebarSignup.classList.remove('hidden');
+                composerAvatar.src = 'https://placehold.co/100x100/6366f1/ffffff?text=G';
+            }
+        }
+
+        function toggle2FAStatus() {
+            const isChecked = document.getElementById('toggle-2fa').checked;
+            showToast(isChecked ? '2FA လုံခြုံရေးစနစ် ဖွင့်လိုက်ပါပြီ 🔒' : '2FA လုံခြုံရေးစနစ် ပိတ်လိုက်ပါပြီ', isChecked ? 'success' : 'info');
+        }
+
+        // --- Media Upload & Post Creation ---
+        function triggerUpload(type) {
+            if (!requireAuth('ဓာတ်ပုံနှင့် ဗီဒီယို တင်ရန် အရင်ဆုံး အကောင့်ဖွင့်ပါ')) return;
+            if (type === 'photo') {
+                document.getElementById('photo-file-input').click();
+            } else {
+                document.getElementById('video-file-input').click();
+            }
+        }
+
+        function handleFileUpload(event, type) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const objectUrl = URL.createObjectURL(file);
+            pendingMedia = { type, url: objectUrl };
+
+            const previewContainer = document.getElementById('composer-media-preview');
+            const previewContent = document.getElementById('composer-media-content');
+            previewContainer.classList.remove('hidden');
+
+            if (type === 'photo') {
+                previewContent.innerHTML = `<img src="${objectUrl}" alt="Preview" class="w-full max-h-80 object-contain mx-auto">`;
+            } else {
+                previewContent.innerHTML = `<video src="${objectUrl}" controls class="w-full max-h-80 mx-auto"></video>`;
+            }
+            showToast(`${type === 'photo' ? 'ဓာတ်ပုံ' : 'ဗီဒီယို'} ရွေးချယ်ပြီးပါပြီ`);
+        }
+
+        function clearComposerMedia() {
+            pendingMedia = null;
+            document.getElementById('composer-media-preview').classList.add('hidden');
+            document.getElementById('composer-media-content').innerHTML = '';
+            document.getElementById('photo-file-input').value = '';
+            document.getElementById('video-file-input').value = '';
+        }
+
+        function publishPost() {
+            if (!requireAuth('Post တင်ရန် အရင်ဆုံး အကောင့်ဖွင့်ပါ')) return;
+
+            const textInput = document.getElementById('post-text-input');
+            const text = textInput.value.trim();
+
+            if (!text && !pendingMedia) {
+                showToast('စာတို သို့မဟုတ် ဓာတ်ပုံ/ဗီဒီယို တစ်ခုခု ထည့်သွင်းပါ', 'error');
+                return;
+            }
+
+            const newPost = {
+                id: 'post_' + Date.now(),
+                type: pendingMedia ? pendingMedia.type : 'text',
+                author: currentUser.name,
+                avatar: currentUser.avatar,
+                badge: `${currentUser.provider} • Secured`,
+                time: 'ယခုလေးတင်',
+                text: text,
+                mediaUrl: pendingMedia ? pendingMedia.url : null,
+                likes: 1,
+                liked: true,
+                comments: []
+            };
+
+            posts.unshift(newPost);
+            savePostsSafely();
+            textInput.value = '';
+            clearComposerMedia();
+            switchTab('all');
+            showToast('သင့် Post ကို အောင်မြင်စွာ တင်ပြီးပါပြီ! ✨');
+        }
+
+        function savePostsSafely() {
+            try {
+                // Avoid saving temporary blob URLs to localStorage
+                const serializable = posts.map(p => ({
+                    ...p,
+                    mediaUrl: (p.mediaUrl && p.mediaUrl.startsWith('blob:'))
+                        ? (p.type === 'photo' ? 'https://placehold.co/800x450/4f46e5/ffffff?text=Uploaded+Photo' : 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4')
+                        : p.mediaUrl
+                }));
+                localStorage.setItem('cs_posts', JSON.stringify(serializable));
+            } catch (err) {
+                console.warn('Storage limit notice:', err);
+            }
+        }
+
+        // --- Events Creation ---
+        function handleCreateEvent(e) {
+            e.preventDefault();
+            const title = document.getElementById('event-title-input').value.trim();
+            const date = document.getElementById('event-date-input').value;
+            const location = document.getElementById('event-location-input').value.trim();
+            const desc = document.getElementById('event-desc-input').value.trim();
+
+            const newEvent = {
+                id: 'evt_' + Date.now(),
+                type: 'events',
+                author: currentUser.name,
+                avatar: currentUser.avatar,
+                badge: 'Event Host',
+                time: 'ယခုလေးတင်',
+                eventTitle: title,
+                eventDate: date,
+                eventLocation: location,
+                text: desc,
+                goingCount: 1,
+                isGoing: true,
+                likes: 1,
+                liked: true,
+                comments: []
+            };
+
+            posts.unshift(newEvent);
+            savePostsSafely();
+            e.target.reset();
+            closeModal('event-modal');
+            switchTab('events');
+            renderSidebarEvents();
+            showToast('Event အသစ်ကို အောင်မြင်စွာ ဖန်တီးလိုက်ပါပြီ! 🎉');
+        }
+
+        function toggleEventRSVP(id) {
+            if (!requireAuth('Event စာရင်းသွင်းရန် အရင်ဆုံး အကောင့်ဖွင့်ပါ')) return;
+            const item = posts.find(p => p.id === id);
+            if (!item) return;
+            item.isGoing = !item.isGoing;
+            item.goingCount += item.isGoing ? 1 : -1;
+            renderFeed();
+            renderSidebarEvents();
+            showToast(item.isGoing ? 'Event တက်ရောက်ရန် စာရင်းသွင်းပြီးပါပြီ ✓' : 'စာရင်းပယ်ဖျက်လိုက်ပါပြီ', 'info');
+        }
+
+        // --- Feed Rendering & Interactions ---
+        function switchTab(tab) {
+            currentTab = tab;
+            // Desktop Tabs
+            document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+                if (btn.dataset.tab === tab) {
+                    btn.className = 'nav-tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400 transition-all';
+                } else {
+                    btn.className = 'nav-tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all';
+                }
+            });
+            // Mobile Tabs
+            document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+                if (btn.dataset.tab === tab) {
+                    btn.className = 'mobile-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-indigo-600 text-white whitespace-nowrap';
+                } else {
+                    btn.className = 'mobile-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 whitespace-nowrap';
+                }
+            });
+            renderFeed();
+        }
+
+        function handleSearch() {
+            renderFeed();
+        }
+
+        function renderFeed() {
+            const container = document.getElementById('feed-container');
+            const query = (document.getElementById('search-input')?.value || '').toLowerCase();
+
+            const filtered = posts.filter(p => {
+                const matchesTab = currentTab === 'all' || p.type === currentTab;
+                const matchesQuery = !query ||
+                    (p.text && p.text.toLowerCase().includes(query)) ||
+                    (p.author && p.author.toLowerCase().includes(query)) ||
+                    (p.eventTitle && p.eventTitle.toLowerCase().includes(query));
+                return matchesTab && matchesQuery;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-10 text-center border border-slate-200 dark:border-slate-800">
+                        <i class="fa-regular fa-folder-open text-3xl text-slate-400 mb-3"></i>
+                        <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">ရှာဖွေမှုနှင့် ကိုက်ညီသော Post မရှိသေးပါ</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(post => {
+                let mediaBlock = '';
+                if (post.type === 'photo' && post.mediaUrl) {
+                    mediaBlock = `
+                        <div class="mt-3 rounded-2xl overflow-hidden border border-slate-100 dark:border-slate-800 bg-slate-100 dark:bg-slate-950">
+                            <img src="${post.mediaUrl}" alt="Post Photo" class="w-full max-h-[420px] object-cover" onerror="this.src='https://placehold.co/800x450/4f46e5/ffffff?text=Photo'">
+                        </div>`;
+                } else if (post.type === 'video' && post.mediaUrl) {
+                    mediaBlock = `
+                        <div class="mt-3 rounded-2xl overflow-hidden border border-slate-100 dark:border-slate-800 bg-black">
+                            <video src="${post.mediaUrl}" controls playsinline class="w-full max-h-[420px]"></video>
+                        </div>`;
+                } else if (post.type === 'events') {
+                    const formattedDate = post.eventDate ? new Date(post.eventDate).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) : 'Upcoming';
+                    mediaBlock = `
+                        <div class="mt-3 p-4 rounded-2xl bg-gradient-to-br from-violet-50 to-indigo-50 dark:from-violet-950/40 dark:to-indigo-950/40 border border-violet-200/80 dark:border-violet-800/60">
+                            <div class="flex items-start justify-between gap-3">
+                                <div>
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-violet-600 text-white text-[10px] font-bold uppercase mb-2">
+                                        <i class="fa-solid fa-calendar-check"></i> Event
+                                    </span>
+                                    <h4 class="font-bold text-base text-slate-900 dark:text-white">${post.eventTitle}</h4>
+                                    <div class="mt-2 space-y-1 text-xs text-slate-600 dark:text-slate-300">
+                                        <p class="flex items-center gap-2"><i class="fa-regular fa-clock text-violet-500 w-4"></i> ${formattedDate}</p>
+                                        <p class="flex items-center gap-2"><i class="fa-solid fa-location-dot text-rose-500 w-4"></i> ${post.eventLocation}</p>
+                                        <p class="flex items-center gap-2"><i class="fa-solid fa-users text-indigo-500 w-4"></i> <strong>${post.goingCount}</strong> ဦး တက်ရောက်မည်</p>
+                                    </div>
+                                </div>
+                                <button onclick="toggleEventRSVP('${post.id}')" class="px-4 py-2.5 rounded-xl font-bold text-xs transition-all shrink-0 ${post.isGoing ? 'bg-emerald-600 text-white shadow-md' : 'bg-violet-600 hover:bg-violet-700 text-white shadow-md shadow-violet-600/20'}">
+                                    ${post.isGoing ? '✓ Going' : '+ တက်ရောက်မည်'}
+                                </button>
+                            </div>
+                        </div>`;
+                }
+
+                const commentsHtml = post.comments.map(c => `
+                    <div class="bg-slate-50 dark:bg-slate-800/70 px-3 py-2 rounded-xl text-xs">
+                        <span class="font-bold text-slate-800 dark:text-slate-200">${c.user}:</span>
+                        <span class="text-slate-600 dark:text-slate-300 ml-1">${c.text}</span>
+                    </div>
+                `).join('');
+
+                return `
+                <article class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm transition-all">
+                    <!-- Author Header -->
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <img src="${post.avatar}" alt="${post.author}" class="w-10 h-10 rounded-full object-cover border border-slate-200 dark:border-slate-700">
+                            <div>
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <h3 class="font-bold text-sm">${post.author}</h3>
+                                    <span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-semibold text-indigo-600 dark:text-indigo-400">
+                                        ${post.badge}
+                                    </span>
+                                </div>
+                                <p class="text-xs text-slate-400 mt-0.5">${post.time}</p>
+                            </div>
+                        </div>
+                        <button onclick="sharePost('${post.id}')" title="Share" class="w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 flex items-center justify-center transition-colors">
+                            <i class="fa-solid fa-share-nodes text-xs"></i>
+                        </button>
+                    </div>
+
+                    <!-- Post Text -->
+                    ${post.text ? `<p class="mt-3 text-sm leading-relaxed text-slate-700 dark:text-slate-200 whitespace-pre-line">${post.text}</p>` : ''}
+
+                    <!-- Media or Event Card -->
+                    ${mediaBlock}
+
+                    <!-- Reactions Bar -->
+                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-semibold text-slate-500">
+                        <div class="flex items-center gap-4">
+                            <button onclick="toggleLike('${post.id}')" class="flex items-center gap-1.5 py-1 px-2 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors ${post.liked ? 'text-rose-500' : ''}">
+                                <i class="${post.liked ? 'fa-solid' : 'fa-regular'} fa-heart text-sm"></i>
+                                <span>${post.likes} Like</span>
+                            </button>
+                            <button onclick="focusComment('${post.id}')" class="flex items-center gap-1.5 py-1 px-2 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-950/30 transition-colors">
+                                <i class="fa-regular fa-comment text-sm"></i>
+                                <span>${post.comments.length} Comment</span>
+                            </button>
+                        </div>
+                        <button onclick="sharePost('${post.id}')" class="flex items-center gap-1.5 py-1 px-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                            <i class="fa-solid fa-share text-xs"></i>
+                            <span>Share</span>
+                        </button>
+                    </div>
+
+                    <!-- Comments Section -->
+                    <div class="mt-3 space-y-2">
+                        ${commentsHtml}
+                        <form onsubmit="addComment(event, '${post.id}')" class="flex items-center gap-2 pt-1">
+                            <input type="text" id="comment-input-${post.id}" placeholder="မှတ်ချက်ရေးရန်..." class="flex-1 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs outline-none focus:ring-1 focus:ring-indigo-500">
+                            <button type="submit" class="px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 font-bold text-xs hover:bg-indigo-100">
+                                ပို့မည်
+                            </button>
+                        </form>
+                    </div>
+                </article>`;
+            }).join('');
+        }
+
+        function toggleLike(id) {
+            const post = posts.find(p => p.id === id);
+            if (!post) return;
+            post.liked = !post.liked;
+            post.likes += post.liked ? 1 : -1;
+            renderFeed();
+        }
+
+        function focusComment(id) {
+            document.getElementById(`comment-input-${id}`)?.focus();
+        }
+
+        function addComment(e, id) {
+            e.preventDefault();
+            if (!requireAuth('မှတ်ချက်ရေးရန် အရင်ဆုံး အကောင့်ဖွင့်ပါ')) return;
+            const input = document.getElementById(`comment-input-${id}`);
+            const text = input.value.trim();
+            if (!text) return;
+
+            const post = posts.find(p => p.id === id);
+            post.comments.push({ user: currentUser.name, text });
+            savePostsSafely();
+            renderFeed();
+        }
+
+        function sharePost(id) {
+            const temp = document.createElement('input');
+            temp.value = window.location.href + '#post-' + id;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('Post လင့်ခ်ကို Copy ကူးပြီးပါပြီ 🔗');
+        }
+
+        function renderSidebarEvents() {
+            const list = document.getElementById('sidebar-events-list');
+            const eventPosts = posts.filter(p => p.type === 'events').slice(0, 3);
+            list.innerHTML = eventPosts.map(ev => `
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 hover:border-violet-300 transition-colors">
+                    <p class="text-[11px] font-bold text-violet-600 dark:text-violet-400">${ev.eventLocation}</p>
+                    <h4 class="font-bold text-xs mt-0.5 line-clamp-1">${ev.eventTitle}</h4>
+                    <div class="mt-2 flex items-center justify-between">
+                        <span class="text-[11px] text-slate-500">${ev.goingCount} Going</span>
+                        <button onclick="toggleEventRSVP('${ev.id}')" class="text-[11px] font-bold ${ev.isGoing ? 'text-emerald-600' : 'text-indigo-600 dark:text-indigo-400'} hover:underline">
+                            ${ev.isGoing ? '✓ Joined' : '+ Join'}
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- Live Stream Studio Logic ---
+        function renderLiveStreams() {
+            const row = document.getElementById('live-streams-row');
+            row.innerHTML = liveStreams.map(stream => `
+                <div onclick="openLiveStudio('${stream.id}')" class="flex-shrink-0 w-44 sm:w-48 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden cursor-pointer group hover:shadow-md transition-all">
+                    <div class="relative h-24 bg-slate-900 overflow-hidden">
+                        <img src="${stream.cover}" alt="${stream.host}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                        <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span> LIVE
+                        </span>
+                        <span class="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/70 text-white text-[10px] font-semibold">
+                            👁 ${stream.viewers}
+                        </span>
+                    </div>
+                    <div class="p-2.5 flex items-center gap-2">
+                        <img src="${stream.avatar}" alt="${stream.host}" class="w-7 h-7 rounded-full border-2 border-rose-500">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold truncate">${stream.host}</p>
+                            <p class="text-[11px] text-slate-500 truncate">${stream.title}</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openLiveStudio(streamId = null) {
+            const modal = document.getElementById('live-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const selected = liveStreams.find(s => s.id === streamId);
+            if (selected) {
+                document.getElementById('live-host-name').textContent = selected.host;
+                document.getElementById('live-stream-title-display').textContent = selected.title;
+                document.getElementById('live-stage-cover').src = selected.cover;
+            } else {
+                document.getElementById('live-host-name').textContent = currentUser ? currentUser.name : 'Your Live Studio';
+                document.getElementById('live-stream-title-display').textContent = 'Live Broadcast • တိုက်ရိုက်ထုတ်လွှင့်မှု';
+            }
+
+            const chatBox = document.getElementById('live-chat-messages');
+            chatBox.innerHTML = `
+                <div class="text-slate-400 italic text-[11px]">Welcome to ConnectSphere Live! End-to-end encrypted stream.</div>
+                <div><span class="font-bold text-rose-400">Su Myat:</span> မင်္ဂလာပါရှင် 👋</div>
+                <div><span class="font-bold text-indigo-400">Kyaw Gyi:</span> အသံရော ရုပ်ရော အရမ်းကြည်ပါတယ် 🔥</div>
+            `;
+
+            clearInterval(liveViewerInterval);
+            let viewers = 1248;
+            liveViewerInterval = setInterval(() => {
+                viewers += Math.floor(Math.random() * 7) - 2;
+                document.getElementById('live-viewer-count').textContent = viewers.toLocaleString();
+            }, 2500);
+        }
+
+        function closeLiveStudio() {
+            clearInterval(liveViewerInterval);
+            closeModal('live-modal');
+        }
+
+        function updateLiveTitle() {
+            const val = document.getElementById('live-title-input').value.trim();
+            if (!val) return;
+            document.getElementById('live-stream-title-display').textContent = val;
+            document.getElementById('live-title-input').value = '';
+            showToast('Live ခေါင်းစဉ် ပြောင်းလဲပြီးပါပြီ 🔴');
+        }
+
+        function toggleMicCam(device) {
+            showToast(`${device} status updated`, 'info');
+        }
+
+        function sendLiveChatMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('live-chat-input');
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            const sender = currentUser ? currentUser.name : 'Guest Viewer';
+            const chatBox = document.getElementById('live-chat-messages');
+            const line = document.createElement('div');
+            line.innerHTML = `<span class="font-bold text-emerald-400">${sender}:</span> ${msg}`;
+            chatBox.appendChild(line);
+            chatBox.scrollTop = chatBox.scrollHeight;
+            input.value = '';
+            triggerLiveHeart();
+        }
+
+        function triggerLiveHeart() {
+            const container = document.getElementById('live-hearts-container');
+            const heart = document.createElement('i');
+            const colors = ['text-rose-500', 'text-pink-500', 'text-amber-400', 'text-violet-400'];
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            heart.className = `fa-solid fa-heart ${randomColor} text-xl absolute bottom-0 right-4 floating-heart`;
+            heart.style.right = `${Math.floor(Math.random() * 32)}px`;
+            container.appendChild(heart);
+            setTimeout(() => heart.remove(), 2000);
+        }
+    </script>
+</body>
+</html>
